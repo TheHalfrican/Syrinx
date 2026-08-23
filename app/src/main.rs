@@ -1716,8 +1716,8 @@ fn scan_pcm16<R: std::io::Read>(r: &mut R, limit: u64) -> (f32, u64) {
             Err(_) => break,
         };
         let pairs = n / 2;
-        for c in buf[..pairs * 2].chunks_exact(2) {
-            peak = peak.max(i16::from_le_bytes([c[0], c[1]]).unsigned_abs() as u32);
+        for c in buf[..pairs * 2].as_chunks::<2>().0 {
+            peak = peak.max(i16::from_le_bytes(*c).unsigned_abs() as u32);
         }
         samples += pairs as u64;
         carry = n - pairs * 2;
@@ -6638,8 +6638,8 @@ async fn mic_test_start(
         let mut buf = [0u8; 3200];
         while out.read_exact(&mut buf).await.is_ok() {
             let mut sumsq = 0f64;
-            for s in buf.chunks_exact(2) {
-                let v = i16::from_le_bytes([s[0], s[1]]) as f64 / 32768.0;
+            for s in buf.as_chunks::<2>().0 {
+                let v = i16::from_le_bytes(*s) as f64 / 32768.0;
                 sumsq += v * v;
             }
             let rms = (sumsq / (buf.len() / 2) as f64).sqrt() as f32;
