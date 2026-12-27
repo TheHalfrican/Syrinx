@@ -229,6 +229,8 @@ $soxRoot = Get-ChildItem $soxPkg.FullName -Directory -Filter 'sox-*' | Select-Ob
 if (-not $soxRoot) { Die "sox exe dir not found under $($soxPkg.FullName)" }
 Copy-Item (Join-Path $soxRoot.FullName 'sox.exe') $ToolsDir
 Copy-Item (Join-Path $soxRoot.FullName '*.dll') $ToolsDir
+# SoX is GPL: its license text has to travel with the binaries we redistribute.
+Copy-Item (Join-Path $soxRoot.FullName 'LICENSE.GPL.txt') (Join-Path $ToolsDir 'SOX-LICENSE.GPL.txt')
 & (Join-Path $ToolsDir 'sox.exe') --version 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) { Die 'bundled sox.exe does not run (missing DLL?)' }
 Ok "sox + $((Get-ChildItem $ToolsDir -Filter *.dll).Count) DLLs"
