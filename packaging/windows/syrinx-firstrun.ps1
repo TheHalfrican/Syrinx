@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 #Requires -Version 5
 #
-# Syrinx first-run bootstrap (MULTIPLATPLAN §2.2 — "CUDA torch pulled on first
+# Syrinx first-run bootstrap (MULTIPLATPLAN section 2.2 - "CUDA torch pulled on first
 # run"). The shipped bundle is torch-free; this pulls the ML stack into the
 # bundled embedded-python environment on the target machine, with progress
 # visible. Run once after install (Start-Menu "Syrinx first-run setup"), and
@@ -13,7 +13,7 @@
 #
 # What it does NOT do: bundle or install Seed-VC (GPL-3.0) or the Amphion clone
 # (Vevo). Those install on demand via engine/setup-seedvc.* / setup-vevo.* into
-# their own isolated venvs, exactly as on Linux — license boundary preserved.
+# their own isolated venvs, exactly as on Linux - license boundary preserved.
 
 [CmdletBinding()]
 param([switch]$Cpu)   # force CPU torch regardless of nvidia-smi
@@ -30,7 +30,7 @@ function Log ($m) { Write-Host "`n==> $m" -ForegroundColor Cyan }
 function Ok  ($m) { Write-Host "  ok $m" -ForegroundColor Green }
 function Die ($m) { Write-Host "error: $m" -ForegroundColor Red; Read-Host 'Press Enter to close'; exit 1 }
 
-if (-not (Test-Path $PyExe)) { Die "embedded python missing at $PyExe — reinstall Syrinx" }
+if (-not (Test-Path $PyExe)) { Die "embedded python missing at $PyExe - reinstall Syrinx" }
 
 # sox on PATH so the qwen-tts import check below can succeed.
 $env:PATH = "$Tools;$env:PATH"
@@ -56,7 +56,7 @@ if ($Wheel) {
 
 # ---- torch ----------------------------------------------------------------
 if ($useCuda) {
-    # cu130 index — Linux parity; the cu128 index tops out at torch 2.11
+    # cu130 index - Linux parity; the cu128 index tops out at torch 2.11
     # (2026-07-24 finding). Windows default-PyPI torch is CPU-only, so the
     # index-url is mandatory here.
     Log 'Installing CUDA torch (cu130)'
@@ -78,7 +78,7 @@ Ok 'torch'
 Log 'Installing the ML stack (kokoro, faster-whisper, pedalboard, qwen-tts, numba)'
 # The OUTER @() is load-bearing, twice over: splatting a SCALAR string
 # enumerates it char-by-char (pip gets ~100 one-character args and dies on the
-# drive colon), and an @() INSIDE the if doesn't help — statement output rides
+# drive colon), and an @() INSIDE the if doesn't help - statement output rides
 # the pipeline, which unrolls a one-element array back to a scalar before
 # assignment. Both PS editions. Wrap the whole if.
 $mlSpec = @(if ($Wheel) { "$($Wheel.FullName)[qwen]" } else { 'kokoro>=0.9.2', 'misaki[en]', 'faster-whisper', 'pedalboard', 'qwen-tts>=0.0.5', 'transformers>=4.36.0' })
@@ -88,9 +88,9 @@ if ($LASTEXITCODE -ne 0) { Die 'ML stack install failed' }
 if ($useCuda) {
     # ctranslate2 (faster-whisper) needs the cu12 cublas64_12.dll, and that in
     # turn delay-loads cudart64_12.dll on the first GPU matmul (torch's cu130
-    # build ships only cudart64_13, so the cu12 runtime wheel is mandatory —
+    # build ships only cudart64_13, so the cu12 runtime wheel is mandatory -
     # 2026-07-24 finding). torch's bundled cuDNN is cu13 and MUST win the
-    # loader, so we install the cudnn cu12 wheel but stt.py never stages it —
+    # loader, so we install the cudnn cu12 wheel but stt.py never stages it -
     # it copies ONLY cublas/cublasLt/cudart into the ctranslate2 package dir
     # (CTranslate2 loads cuBLAS only from beside its own DLL). We lay the
     # wheels down here; stt.py does the staging.
